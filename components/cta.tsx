@@ -1,10 +1,46 @@
 'use client';
-import Image from "next/image";
-import Stripes from "@/public/images/stripes-dark.svg";
+import { useRef, useState, type FormEvent } from "react";
+import { eventTypes, trackConfirmedLead } from "@/components/lead-analytics";
 
 export default function Cta() {
+  const inFlight = useRef(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (inFlight.current) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    inFlight.current = true;
+    setStatus("sending");
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: data,
+      });
+      const result = await response.json();
+      if (!response.ok || result?.ok !== true) {
+        setStatus("error");
+        return;
+      }
+      form.reset();
+      setStatus("success");
+      // A tracking failure must never turn a successful inquiry into a failed submission.
+      try {
+        trackConfirmedLead(data.get("event-type"));
+      } catch {
+        // Analytics is best-effort.
+      }
+    } catch {
+      setStatus("error");
+    } finally {
+      inFlight.current = false;
+    }
+  }
+
   return (
-    <section id="contact" className="bg-white py-12 px-4 sm:px-6">
+    <section id="contact" className="scroll-mt-28 bg-white py-12 px-4 sm:px-6">
       <div className="mx-auto max-w-xl rounded-3xl border border-gray-800 shadow-[0_8px_40px_rgba(0,0,0,0.12)] bg-[#111111] bg-[radial-gradient(ellipse_at_top,_#222,_#000_80%)] p-6 sm:p-10 relative overflow-hidden">
         {/* Subtle Inner Glow */}
         <div className="absolute inset-0 rounded-3xl border border-white/5 ring-1 ring-inset ring-white/10 pointer-events-none" aria-hidden="true" />
@@ -19,8 +55,10 @@ export default function Cta() {
         {/* Contact Form */}
         <form
           dir="rtl"
-          action="https://formspree.io/f/mnjepzrq" // <-- שים כאן את ה-ID שלך
+          action="https://formspree.io/f/mnjepzrq"
           method="POST"
+          onSubmit={handleSubmit}
+          aria-busy={status === "sending"}
           className="w-full flex flex-col gap-4 relative z-10"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -59,13 +97,21 @@ export default function Cta() {
             </div>
           </div>
 
+          <div className="flex flex-col space-y-1.5">
+            <label htmlFor="event-type" className="text-right text-white font-semibold text-[15px]">סוג האירוע (לא חובה)</label>
+            <select id="event-type" name="event-type" defaultValue="" className="w-full rounded-xl bg-[#292929] border border-white/20 px-4 py-2.5 text-white focus:ring-2 focus:ring-gray-300">
+              <option value="">בחרו סוג אירוע</option>
+              {eventTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </div>
+
           {/* הודעה (רשות) */}
           <div className="flex flex-col space-y-1.5">
             <label htmlFor="message" className="text-right text-white font-semibold text-[15px]">הודעה</label>
             <textarea
               id="message"
               name="message" // חובה name
-              placeholder="כתוב הודעה (לא חובה)"
+              placeholder="תאריך, מיקום האירוע, מספר אורחים ופרטים נוספים (לא חובה)"
               rows={3}
               className="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-right text-white font-medium placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-all duration-300 resize-none"
             ></textarea>
@@ -74,10 +120,15 @@ export default function Cta() {
           {/* כפתור שליחה */}
           <button
             type="submit"
-            className="cursor-pointer w-full bg-white text-gray-900 font-bold py-3 rounded-xl shadow-lg hover:bg-gray-200 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 text-lg tracking-wide mt-2"
+            disabled={status === "sending"}
+            className="disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer w-full bg-white text-gray-900 font-bold py-3 rounded-xl shadow-lg hover:bg-gray-200 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 text-lg tracking-wide mt-2"
           >
-            שלח לי הצעת מחיר עכשיו
+            {status === "sending" ? "שולח..." : "קבלת הצעת מחיר"}
           </button>
+          <div role="status" aria-live="polite" className="text-center text-sm text-white">
+            {status === "success" && "תודה! הפנייה התקבלה בהצלחה. נחזור אליכם בהקדם."}
+            {status === "error" && "לא התקבל אישור לשליחת הפנייה. נסו שוב או פנו אלינו בטלפון או בוואטסאפ."}
+          </div>
         </form>
 
         {/* Contact Info */}
