@@ -206,6 +206,15 @@ export default async function BlogPostPage({
           </div>
         )}
 
+        {["portable-toilets-rent", "nature-wedding-toilets", "luxury-toilets-cost-value"].includes(post.slug) && (
+          <aside className="mb-8 rounded-2xl border border-gray-200 bg-gray-50 p-5">
+            <p className="text-gray-700 mb-3">מתכננים אירוע? ראו מה כוללת השכרת הקרונות המפוארים, אילו תנאים נדרשים בשטח ומה משפיע על המחיר.</p>
+            <Link href="/#event-rental-details" className="font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900">
+              השכרת שירותים ניידים לאירועים – מפרט וקבלת הצעת מחיר
+            </Link>
+          </aside>
+        )}
+
         {/* Table of Contents */}
         <nav aria-label="תוכן עניינים" className="mb-10 sm:mb-12 p-5 sm:p-6 rounded-2xl bg-gray-50 border border-gray-200">
           <h2 className="text-base sm:text-lg font-bold text-gray-900 mb-3">תוכן עניינים במדריך זה:</h2>
