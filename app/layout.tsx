@@ -3,6 +3,7 @@ import Script from 'next/script'
 import { Rubik } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
 import { GoogleAnalytics } from '@next/third-parties/google'
+import LeadAnalytics from '@/components/lead-analytics'
 
 const rubik = Rubik({
   subsets: ['hebrew', 'latin'],
@@ -114,6 +115,7 @@ export default function RootLayout({
 
         {/* רכיב Analytics הרשמי - מבטיח מעקב נכון ב-SPA */}
         <GoogleAnalytics gaId="G-EPTQYXQ530" />
+        <LeadAnalytics />
       </body>
     </html>
   )
