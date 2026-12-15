@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import PageIllustration from '@/components/page-illustration'
+import EventRentalDetails from '@/components/event-rental-details'
 import AddContactButton from '@/components/addcontactbutton'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useRef, useEffect, useCallback } from 'react'
@@ -366,6 +367,8 @@ export default function HeroHome() {
 
               </div>
             </section>
+
+            <EventRentalDetails />
 
             <section
               id="whyus"
